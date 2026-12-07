@@ -9,7 +9,7 @@
     "release": "최신 릴리즈를 읽을 저장소 owner/repo. 없으면 download 링크의 저장소를 쓴다. 페이지가 열릴 때 GitHub에서 버전과 업데이트 날짜를 자동으로 채운다"
   },
   "site": {
-    "updated": "2026-11-26"
+    "updated": "2026-12-07"
   },
   "categories": [
     {
@@ -126,6 +126,33 @@
           "label": "GitHub",
           "kind": "repo",
           "url": "https://github.com/kkchori511/any-slide"
+        }
+      ]
+    },
+    {
+      "id": "equation-rgb",
+      "name": "수식 신호등",
+      "category": "class",
+      "platform": [
+        "Web",
+        "Mobile"
+      ],
+      "status": "beta",
+      "version": "0.1.0",
+      "added": "2026-12-07",
+      "updated": "2026-12-07",
+      "summary": "초록·노랑·빨강 신호로 숨은 수식을 맞히는 추리 게임. 클래식 9칸과 2022 개정 고등학교 수학 7과목, 실시간 토너먼트·중계를 지원한다.",
+      "thumb": "assets/apps/equation-rgb.jpg",
+      "links": [
+        {
+          "label": "Web",
+          "kind": "web",
+          "url": "https://kkchori511.github.io/equation-rgb/"
+        },
+        {
+          "label": "GitHub",
+          "kind": "repo",
+          "url": "https://github.com/kkchori511/equation-rgb"
         }
       ]
     },
