@@ -63,6 +63,7 @@
 - 페이지가 `data/apps.json`을 fetch하므로 파일을 직접 열지 말고 로컬 서버로 연다: `python3 -m http.server 8765` → `http://127.0.0.1:8765/`
 - 데스크톱 1440px, 모바일 390px에서 확인한다. 헤드리스 Chrome은 창을 500px보다 좁게 못 만들므로, 모바일은 DevTools 프로토콜의 `Emulation.setDeviceMetricsOverride`로 찍는다.
 - 새 앱·업데이트 표시는 주소 끝에 `?demo-badges`를 붙여 미리 볼 수 있다.
+- 당겨서 새로고침은 아이폰 홈 화면 앱(standalone)에서만 켜진다(일반 브라우저는 기본 기능 사용). `?demo-ptr`로 강제로 켜서 터치 에뮬레이션으로 확인한다.
 
 ## 앱 연결 (팝업 버튼)
 

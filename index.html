@@ -167,6 +167,7 @@ body,button,input{font-family:Paperlogy,-apple-system,BlinkMacSystemFont,"Apple 
 .dialog-content .platforms{margin-top:14px}
 .qr{margin:22px auto 0;width:max-content;display:flex;flex-direction:column;align-items:center;gap:8px}.qr-code{width:152px;height:152px;padding:2px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}.qr-code svg{display:block;width:100%;height:100%}.qr figcaption{font-size:12px;font-weight:700}
 @media(max-width:700px){.qr{display:none}}
+.ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);z-index:50;width:46px;height:46px;margin-left:-23px;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--ink);border-radius:50%;background:#fffaf0;box-shadow:3px 3px 0 var(--ink);font-size:22px;font-weight:800;transform:translateY(-70px);pointer-events:none}.ptr.ready{background:#efbc70}.ptr.loading span{animation:ptr-spin .8s linear infinite}.ptr span{display:block;line-height:1}@keyframes ptr-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ptr.loading span{animation:none}}
 .app-card{cursor:pointer}
 
 /* v3.15 — 공방 소개·둘러보기 나란히, 숫자 카드 대신 Contact me */
@@ -361,4 +362,23 @@ el.addEventListener('click',e=>{e.preventDefault();location.href='mai'+'lto:'+r(
 // 공방 둘러보기 글씨를 "환영합니다!" 글씨 크기와 같게 맞춘다.
 (()=>{const w=document.querySelector('.welcome'),b=document.querySelector('.browse-pill');if(!w||!b||!window.ResizeObserver)return;
 const sync=()=>{b.style.fontSize=getComputedStyle(w).fontSize;};new ResizeObserver(sync).observe(document.querySelector('.orange'));sync();})();
+</script>
+<script>
+/* 당겨서 새로고침: iOS 홈 화면 앱(standalone)에는 기본 기능이 없어서 직접 넣는다. ?demo-ptr로 강제로 켤 수 있다. */
+(()=>{
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ if(!(standalone||new URLSearchParams(location.search).has('demo-ptr'))||!('ontouchstart' in window))return;
+ const el=document.createElement('div');el.className='ptr';el.setAttribute('aria-hidden','true');el.innerHTML='<span>↻</span>';document.body.appendChild(el);
+ const MAX=110,GO=75;let y0=null,x0=0,pull=0,active=false;
+ const set=p=>{el.style.transform=`translateY(${p-70}px)`;el.firstChild.style.transform=`rotate(${p*3}deg)`;el.classList.toggle('ready',p>=GO);};
+ const reset=()=>{el.style.transition='transform .2s';set(0);setTimeout(()=>el.style.transition='',200);y0=null;pull=0;active=false;};
+ addEventListener('touchstart',e=>{if(window.scrollY>0||document.querySelector('dialog[open]')||e.touches.length>1){y0=null;return;}y0=e.touches[0].clientY;x0=e.touches[0].clientX;},{passive:true});
+ addEventListener('touchmove',e=>{
+  if(y0===null)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
+  if(!active){if(dy<=8||Math.abs(dx)>dy||window.scrollY>0){if(dy<0||Math.abs(dx)>Math.abs(dy))y0=null;return;}active=true;}
+  e.preventDefault();pull=Math.min(MAX,Math.max(0,dy-8)*.5);set(pull);
+ },{passive:false});
+ addEventListener('touchend',()=>{if(!active){y0=null;return;}if(pull>=GO){el.classList.add('loading');el.style.transform='translateY(14px)';y0=null;active=false;setTimeout(()=>location.reload(),150);}else reset();});
+ addEventListener('touchcancel',()=>{if(active)reset();else y0=null;});
+})();
 </script></body></html>
