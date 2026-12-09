@@ -10,6 +10,7 @@
 | `data/apps.json` | 사이트 정보, 카테고리, 앱 목록. 화면은 이 파일을 읽어 그린다 |
 | `assets/img/` | 사이트용 캐릭터 그림(작게 줄인 것) |
 | `assets/apps/` | 앱 스크린샷 `<id>.jpg` |
+| `assets/js/qrcode.js` | QR 생성기(qrcode-generator 1.4.4, MIT, 저작권 표시 유지) |
 | `assets/fonts/` | 페이퍼로지 서브셋(OFL, `OFL-Paperlogy.txt`) |
 | `designs/`, `docs/`, `assets/character/` | 시안·참고 자료·원본 그림. **컴퓨터에만 두고 커밋하지 않는다**(`.gitignore`) |
 
@@ -68,6 +69,7 @@
 - 카드를 누르면 정보 팝업이 열리고, `links`의 버튼으로 다운로드·실행·저장소 이동을 한다.
   - `download`: 실행 파일. 주소는 `https://github.com/<저장소>/releases/latest/download/<파일 이름>`(항상 최신). Release 파일 이름은 **영문**으로 둔다(한글이면 GitHub가 `default.exe`로 바꾼다).
   - `web`: 웹으로 바로 실행되는 페이지(Pages 등). 저장소 버튼(`repo`)도 함께 둔다.
+    - 팝업에 이 주소의 QR 코드가 자동으로 나온다(`assets/js/qrcode.js`, Kazuhiko Arase, MIT). 모바일(700px 이하)에서는 숨긴다.
   - `repo`: 실행 파일이 없는 앱은 저장소로 연결한다. 저장소가 여러 개면 `GitHub · <이름>`으로 버튼을 나눈다.
 - **릴리즈 자동 반영**: 페이지가 열릴 때 `download` 링크의 저장소(또는 `release: "owner/repo"`)에서 최신 릴리즈를 읽어 버전과 `updated`(체크 스티커)를 채운다. 그래서 릴리즈만 하면 페이지를 고칠 필요가 없다. 같은 탭에서는 `sessionStorage`에 담아 다시 묻지 않는다(GitHub 비로그인 한도 시간당 60회). 실패하면 `apps.json` 값을 쓴다. 상태·소개 문구는 손으로 고친다.
 - **개발 중(`dev`) 앱은 연결하지 않는다. 베타부터 연결한다.**

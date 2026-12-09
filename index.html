@@ -165,6 +165,8 @@ body,button,input{font-family:Paperlogy,-apple-system,BlinkMacSystemFont,"Apple 
 .action.web{background:#efbc70}
 .action.repo{background:#e8e3d6}
 .dialog-content .platforms{margin-top:14px}
+.qr{margin:22px auto 0;width:max-content;display:flex;flex-direction:column;align-items:center;gap:8px}.qr-code{width:152px;height:152px;padding:2px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}.qr-code svg{display:block;width:100%;height:100%}.qr figcaption{font-size:12px;font-weight:700}
+@media(max-width:700px){.qr{display:none}}
 .app-card{cursor:pointer}
 
 /* v3.15 — 공방 소개·둘러보기 나란히, 숫자 카드 대신 Contact me */
@@ -211,6 +213,7 @@ body,button,input{font-family:Paperlogy,-apple-system,BlinkMacSystemFont,"Apple 
 <dialog id="about-dialog" aria-labelledby="about-title"><button type="button" class="close-dialog" aria-label="공방 소개 닫기" autofocus>×</button><img class="dialog-face" src="assets/img/face.png" alt="김한량 캐릭터 얼굴"><h2 id="about-title">김한량 디지털 공방</h2><div class="dialog-version" id="site-updated"></div><p>학교와 일상에 필요한 디지털 도구를 직접 만듭니다.<br>김한량이 만든 앱들을 모아 둔 작은 공방입니다.</p><p class="credit">Made by 김한량 디지털 공방</p></dialog>
 <dialog id="drawer-dialog" aria-labelledby="drawer-dialog-title"><button type="button" class="close-dialog" aria-label="닫기">×</button><form id="drawer-form" method="dialog" class="drawer-form"><h2 id="drawer-dialog-title">나만의 서랍</h2><p>비밀번호를 입력하세요.</p><input id="drawer-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리" required><label class="remember"><input type="checkbox" id="drawer-remember"> 이 기기에서 기억</label><p class="drawer-error" id="drawer-error" role="alert"></p><button type="submit" class="pill-link drawer-open">열기</button></form></dialog>
 <dialog id="details-dialog" aria-labelledby="details-title"><button type="button" class="close-dialog" aria-label="앱 정보 닫기" autofocus>×</button><div id="details-content" class="dialog-content"></div></dialog>
+<script src="assets/js/qrcode.js"></script>
 <script>
 'use strict';
 const ROOT = './';
@@ -269,12 +272,17 @@ filters.addEventListener('click',event=>{const btn=event.target.closest('[data-f
 if(shelf)shelf.addEventListener('click',event=>{const btn=event.target.closest('[data-category]');if(btn)selectCategory(btn.dataset.category,true);});
 document.querySelectorAll('.about-trigger').forEach(btn=>btn.addEventListener('click',()=>about.showModal()));
 const ICON={download:'⤓',web:'↗',repo:'↗'};
+function qrHTML(links){
+ const web=links.find(l=>l.kind==='web');if(!web||typeof qrcode!=='function')return '';
+ try{const qr=qrcode(0,'M');qr.addData(web.url);qr.make();
+  return `<figure class="qr"><div class="qr-code">${qr.createSvgTag({cellSize:4,margin:2,scalable:true,alt:web.label+' QR 코드'})}</div><figcaption>폰으로 찍어서 바로 열기</figcaption></figure>`;}catch(e){return '';}
+}
 function actionsHTML(app){
  const links=app.links||[];
  const linked=new Set(links.map(l=>l.label.split(' · ')[0]));
  const btns=links.map(l=>{const dl=l.kind==='download';return `<a class="action ${l.kind}" href="${escapeHTML(l.url)}" ${dl?'':'target="_blank" rel="noopener"'}>${escapeHTML(l.label)} <span aria-hidden="true">${ICON[l.kind]||'↗'}</span>${dl?'<span class="sr-only"> 다운로드</span>':''}</a>`;}).join('');
  const rest=app.platform.filter(p=>!linked.has(p)).map(p=>`<span class="platform">${escapeHTML(p)}</span>`).join('');
- return `${btns?`<div class="actions">${btns}</div>`:''}${rest?`<div class="platforms">${rest}</div>`:''}`;
+ return `${btns?`<div class="actions">${btns}</div>`:''}${qrHTML(links)}${rest?`<div class="platforms">${rest}</div>`:''}`;
 }
 function showDetails(app){
  document.getElementById('details-content').innerHTML=`<p class="eyebrow">${escapeHTML(categoryById[app.category].name)}</p><h2 id="details-title">${escapeHTML(app.name)}</h2><span class="status ${app.status}">${statusName[app.status]}${app.version?' · v'+escapeHTML(app.version):''}</span><p>${escapeHTML(app.summary)}</p>${actionsHTML(app)}`;
